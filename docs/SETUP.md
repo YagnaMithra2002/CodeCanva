@@ -20,14 +20,13 @@ Run the storage policy SQL from the bottom of `schema.sql` (uncomment the block)
 ### Authentication
 
 1. **Authentication → Providers → Email**: enable, confirm email optional/required per your preference.
-2. **Google**: enable, add OAuth client ID/secret from Google Cloud Console.
-3. **GitHub**: enable, add OAuth app credentials from GitHub Developer Settings.
-4. **URL Configuration**:
+2. **Google & GitHub**: follow **[docs/OAUTH.md](./OAUTH.md)** — create OAuth apps and enable providers in Supabase.
+3. **URL Configuration**:
    - Site URL: `http://localhost:5173`
    - Redirect URLs:
+     - `http://localhost:5173/auth/callback`
      - `http://localhost:5173/dashboard`
      - `http://localhost:5173/reset-password`
-     - `http://localhost:5173/**` (wildcard for dev)
 
 ### API keys
 

@@ -1,14 +1,28 @@
+import { useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 
 export default function OAuthButtons() {
-  const redirectTo = `${window.location.origin}/dashboard`;
+  const [loadingProvider, setLoadingProvider] = useState(null);
+  const [error, setError] = useState('');
 
   const signInWith = async (provider) => {
-    const { error } = await supabase.auth.signInWithOAuth({
+    setError('');
+    setLoadingProvider(provider);
+
+    const redirectTo = `${window.location.origin}/auth/callback`;
+
+    const { error: authError } = await supabase.auth.signInWithOAuth({
       provider,
-      options: { redirectTo },
+      options: {
+        redirectTo,
+        queryParams: provider === 'github' ? { prompt: 'consent' } : undefined,
+      },
     });
-    if (error) console.error(error.message);
+
+    if (authError) {
+      setError(authError.message);
+      setLoadingProvider(null);
+    }
   };
 
   return (
@@ -16,19 +30,22 @@ export default function OAuthButtons() {
       <button
         type="button"
         onClick={() => signInWith('google')}
-        className="btn-secondary w-full gap-2"
+        disabled={Boolean(loadingProvider)}
+        className="btn-secondary w-full gap-2 disabled:opacity-60"
       >
         <GoogleIcon />
-        Continue with Google
+        {loadingProvider === 'google' ? 'Redirecting…' : 'Continue with Google'}
       </button>
       <button
         type="button"
         onClick={() => signInWith('github')}
-        className="btn-secondary w-full gap-2"
+        disabled={Boolean(loadingProvider)}
+        className="btn-secondary w-full gap-2 disabled:opacity-60"
       >
         <GitHubIcon />
-        Continue with GitHub
+        {loadingProvider === 'github' ? 'Redirecting…' : 'Continue with GitHub'}
       </button>
+      {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
   );
 }

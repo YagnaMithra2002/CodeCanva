@@ -28,8 +28,9 @@ codecanva/
 2. Run `docs/schema.sql` in the SQL Editor.
 3. Create a Storage bucket named **`project-images`** (public recommended for image thumbnails).
 4. Apply storage policies from the comments at the bottom of `schema.sql`.
-5. Enable **Email**, **Google**, and **GitHub** providers under Authentication → Providers.
+5. Enable **Email**, **Google**, and **GitHub** — see **[docs/OAUTH.md](./docs/OAUTH.md)** for OAuth setup.
 6. Set Site URL to `http://localhost:5173` and add redirect URLs:
+   - `http://localhost:5173/auth/callback`
    - `http://localhost:5173/dashboard`
    - `http://localhost:5173/reset-password`
 
@@ -104,7 +105,7 @@ All project/generate routes require `Authorization: Bearer <supabase_access_toke
 
 - [ ] Supabase schema applied
 - [ ] Storage bucket `project-images` created
-- [ ] OAuth providers configured (Google, GitHub)
+- [ ] OAuth providers configured (Google, GitHub) — [docs/OAUTH.md](./docs/OAUTH.md)
 - [ ] `server/.env` filled (especially `SUPABASE_SERVICE_ROLE_KEY`, `KIMI_API_KEY`)
 - [ ] `client/.env` filled
 - [ ] Moonshot API key with access to `kimi-k2.5` vision model

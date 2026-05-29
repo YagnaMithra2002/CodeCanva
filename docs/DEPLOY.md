@@ -31,7 +31,8 @@ Test: `https://YOUR-API.onrender.com/api/health`
 1. In **Render**, set `CLIENT_URL` to your Vercel URL → **Redeploy** backend.
 2. In **Supabase → Authentication → URL Configuration**:
    - Site URL: your Vercel URL
-   - Redirect URLs: `https://your-app.vercel.app/dashboard`, `https://your-app.vercel.app/**`
+   - Redirect URLs: `https://your-app.vercel.app/auth/callback`, `/dashboard`, `/reset-password`
+3. Enable **Google** and **GitHub** — see **[docs/OAUTH.md](./OAUTH.md)**.
 
 ## CLI (optional)
 
