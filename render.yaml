@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: codecanva-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: CLIENT_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: KIMI_API_KEY
+        sync: false
+      - key: KIMI_API_BASE_URL
+        value: https://api.moonshot.ai/v1
+      - key: KIMI_MODEL
+        value: kimi-k2.6
+      - key: MAX_FILE_SIZE_MB
+        value: "10"
