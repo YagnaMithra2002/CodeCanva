@@ -1,0 +1,24 @@
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+const required = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'];
+
+for (const key of required) {
+  if (!process.env[key]) {
+    console.warn(`[env] Warning: ${key} is not set. Some features will not work until configured.`);
+  }
+}
+
+export const env = {
+  port: parseInt(process.env.PORT || '3001', 10),
+  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  supabaseUrl: process.env.SUPABASE_URL || '',
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+  supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '',
+  kimiApiKey: process.env.KIMI_API_KEY || '',
+  kimiApiBaseUrl: process.env.KIMI_API_BASE_URL || 'https://api.moonshot.ai/v1',
+  kimiModel: process.env.KIMI_MODEL || 'kimi-k2.6',
+  maxFileSizeMb: parseInt(process.env.MAX_FILE_SIZE_MB || '10', 10),
+  storageBucket: 'project-images',
+};
