@@ -5,7 +5,11 @@ import StatusBadge from '../components/StatusBadge.jsx';
 import Button from '../components/Button.jsx';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
 import { fetchProject, deleteProject } from '../api/projects.js';
-import { fetchGenerationStatus, downloadProjectZip } from '../api/generate.js';
+import {
+  fetchGenerationStatus,
+  downloadProjectZip,
+  triggerGeneration,
+} from '../api/generate.js';
 import { copyToClipboard } from '../utils/copyToClipboard.js';
 import ExportTestPanel from '../components/ExportTestPanel.jsx';
 import DesignCompareView from '../components/DesignCompareView.jsx';
@@ -23,7 +27,9 @@ export default function ProjectDetailPage() {
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const [activeView, setActiveView] = useState('compare');
+  const [pollTick, setPollTick] = useState(0);
 
   const loadProject = useCallback(async () => {
     try {
@@ -46,23 +52,31 @@ export default function ProjectDetailPage() {
       if (data.componentCode) {
         setComponentCode(data.componentCode);
       }
+      setError('');
       return data.status;
-    } catch {
-      return null;
+    } catch (err) {
+      setError(err.message || 'Failed to check generation status');
+      return 'error';
     }
   }, [id]);
 
   useEffect(() => {
     let intervalId;
+    let cancelled = false;
 
     const init = async () => {
       setLoading(true);
       const status = await loadProject();
+      if (cancelled) return;
       setLoading(false);
 
       if (status && !TERMINAL.includes(status)) {
         intervalId = setInterval(async () => {
           const newStatus = await pollStatus();
+          if (newStatus === 'error') {
+            clearInterval(intervalId);
+            return;
+          }
           if (newStatus && TERMINAL.includes(newStatus)) {
             clearInterval(intervalId);
             await loadProject();
@@ -74,13 +88,18 @@ export default function ProjectDetailPage() {
     init();
 
     return () => {
+      cancelled = true;
       if (intervalId) clearInterval(intervalId);
     };
-  }, [id, loadProject, pollStatus]);
+  }, [id, loadProject, pollStatus, pollTick]);
 
   const handleCopy = async () => {
     if (!componentCode) return;
-    await copyToClipboard(componentCode);
+    const ok = await copyToClipboard(componentCode);
+    if (!ok) {
+      setError('Could not copy to clipboard');
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -111,6 +130,20 @@ export default function ProjectDetailPage() {
       setError(err.message);
     } finally {
       setDownloading(false);
+    }
+  };
+
+  const handleRetry = async () => {
+    setRetrying(true);
+    setError('');
+    try {
+      await triggerGeneration(id);
+      setProject((p) => (p ? { ...p, status: 'generating' } : p));
+      setPollTick((t) => t + 1);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setRetrying(false);
     }
   };
 
@@ -256,9 +289,17 @@ export default function ProjectDetailPage() {
               <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 py-16 text-center">
                 <p className="font-medium text-red-800">Generation failed</p>
                 <p className="mt-2 max-w-sm text-sm text-red-600">
-                  Something went wrong while generating code. Please try creating a new project
-                  with a different image.
+                  Something went wrong while generating code. You can retry with the same image,
+                  or create a new project.
                 </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  <Button onClick={handleRetry} disabled={retrying}>
+                    {retrying ? 'Retrying…' : 'Retry generation'}
+                  </Button>
+                  <Button to="/projects/new" variant="secondary">
+                    New project
+                  </Button>
+                </div>
               </div>
             )}
 

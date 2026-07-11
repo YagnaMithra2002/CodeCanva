@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { checkApiHealth } from '../api/health.js';
 import Button from './Button.jsx';
 
@@ -122,14 +121,14 @@ export default function QuickTestPanel({ projects }) {
                 </p>
                 <p className="text-sm text-slate-500">{step.hint}</p>
                 {showLink && !done && (
-                  <Link to={href} className="mt-2 inline-block">
-                    <Button className="!py-1.5 !text-xs">{step.linkLabel} →</Button>
-                  </Link>
+                  <Button to={href} className="mt-2 !py-1.5 !text-xs">
+                    {step.linkLabel} →
+                  </Button>
                 )}
                 {step.id === 'export' && done && (
-                  <Link to={projectLink} className="mt-2 inline-block">
-                    <Button className="!py-1.5 !text-xs">Compare design →</Button>
-                  </Link>
+                  <Button to={projectLink} className="mt-2 !py-1.5 !text-xs">
+                    Compare design →
+                  </Button>
                 )}
               </div>
             </li>

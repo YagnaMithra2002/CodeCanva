@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import Layout from '../components/Layout.jsx';
 import Button from '../components/Button.jsx';
 
@@ -36,16 +35,16 @@ export default function LandingPage() {
               clean, reusable frontend code — ready to copy or download as a project ZIP.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
-              <Link to="/auth">
-                <Button className="!bg-white !text-brand-700 hover:!bg-slate-100">
-                  Sign in
-                </Button>
-              </Link>
-              <Link to="/auth?mode=signup">
-                <Button variant="secondary" className="!border-white/30 !text-white hover:!bg-white/10">
-                  Create account
-                </Button>
-              </Link>
+              <Button to="/auth" className="!bg-white !text-brand-700 hover:!bg-slate-100">
+                Sign in
+              </Button>
+              <Button
+                to="/auth?mode=signup"
+                variant="secondary"
+                className="!border-white/30 !text-white hover:!bg-white/10"
+              >
+                Create account
+              </Button>
             </div>
           </div>
         </div>
@@ -110,11 +109,9 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
           <h2 className="text-2xl font-bold sm:text-3xl">Ready to build from your designs?</h2>
           <p className="mt-3 text-brand-100">Create a free account and upload your first project.</p>
-          <Link to="/auth?mode=signup" className="mt-8 inline-block">
-            <Button className="!bg-white !text-brand-700 hover:!bg-slate-100">
-              Get started
-            </Button>
-          </Link>
+          <Button to="/auth?mode=signup" className="mt-8 !bg-white !text-brand-700 hover:!bg-slate-100">
+            Get started
+          </Button>
         </div>
       </section>
     </Layout>

@@ -1,10 +1,7 @@
 import fs from 'fs/promises';
-import path from 'path';
 import { getSupabaseAdmin } from './supabaseAdmin.js';
-import { env } from '../config/env.js';
 import { generateCodeFromImage } from './kimiService.js';
 import { cleanComponentCode } from './codeCleaner.js';
-import { createProjectZip } from './zipService.js';
 
 const activeJobs = new Set();
 
@@ -29,29 +26,13 @@ export async function runGeneration(projectId, localImagePath, mimeType) {
       throw new Error('Model returned empty code after cleaning');
     }
 
-    const zipBuffer = await createProjectZip(componentCode);
-    const zipPath = `${projectId}/export.zip`;
-
-    const { error: uploadError } = await supabase.storage
-      .from(env.storageBucket)
-      .upload(zipPath, zipBuffer, {
-        contentType: 'application/zip',
-        upsert: true,
-      });
-
-    if (uploadError) {
-      throw uploadError;
-    }
-
-    const { data: zipPublic } = supabase.storage
-      .from(env.storageBucket)
-      .getPublicUrl(zipPath);
-
+    // ZIP download is generated on demand from component_code; skip storage upload
+    // so a storage failure does not fail an otherwise successful generation.
     const { error: genError } = await supabase.from('generations').upsert(
       {
         project_id: projectId,
         component_code: componentCode,
-        zip_url: zipPublic?.publicUrl || null,
+        zip_url: null,
       },
       { onConflict: 'project_id' }
     );
@@ -86,4 +67,20 @@ export function scheduleGeneration(projectId, localImagePath, mimeType) {
       console.error('[generation] Unhandled error:', err);
     });
   });
+}
+
+/** Mark projects left in `generating` after a crash/restart as failed. */
+export async function recoverStaleGenerations() {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('projects')
+    .update({ status: 'failed' })
+    .eq('status', 'generating')
+    .select('id');
+
+  if (error) {
+    throw error;
+  }
+
+  return data?.length || 0;
 }

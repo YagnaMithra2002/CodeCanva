@@ -11,7 +11,13 @@ export default function AuthCallbackPage() {
     let timeoutId;
 
     const params = new URLSearchParams(window.location.search);
-    const oauthError = params.get('error_description') || params.get('error');
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const oauthError =
+      params.get('error_description') ||
+      params.get('error') ||
+      hashParams.get('error_description') ||
+      hashParams.get('error');
+
     if (oauthError) {
       setError(decodeURIComponent(oauthError.replace(/\+/g, ' ')));
       return undefined;
@@ -20,18 +26,48 @@ export default function AuthCallbackPage() {
     const finish = (session) => {
       if (cancelled) return;
       if (session) {
+        window.history.replaceState({}, document.title, '/auth/callback');
         navigate('/dashboard', { replace: true });
       }
     };
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      finish(session);
-    });
+    const exchange = async () => {
+      const {
+        data: { session: existing },
+      } = await supabase.auth.getSession();
+      if (existing) {
+        finish(existing);
+        return;
+      }
+
+      const code = params.get('code');
+      if (!code) return;
+
+      const { data, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+      if (cancelled) return;
+
+      if (exchangeError) {
+        // detectSessionInUrl may have already consumed the code
+        const {
+          data: { session: retrySession },
+        } = await supabase.auth.getSession();
+        if (retrySession) {
+          finish(retrySession);
+          return;
+        }
+        setError(exchangeError.message);
+        return;
+      }
+
+      finish(data.session);
+    };
+
+    exchange();
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN') {
+      if (event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY') {
         finish(session);
       }
     });

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/AuthContext.jsx';
 import Input from '../components/Input.jsx';
@@ -9,6 +9,7 @@ import { validatePasswordMatch } from '../utils/validators.js';
 
 export default function AuthPage() {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'login';
   const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState('');
@@ -21,9 +22,13 @@ export default function AuthPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
 
+  const redirectTo = location.state?.from?.pathname
+    ? `${location.state.from.pathname}${location.state.from.search || ''}`
+    : '/dashboard';
+
   useEffect(() => {
-    if (user) navigate('/dashboard', { replace: true });
-  }, [user, navigate]);
+    if (user) navigate(redirectTo, { replace: true });
+  }, [user, navigate, redirectTo]);
 
   useEffect(() => {
     setMode(searchParams.get('mode') === 'signup' ? 'signup' : 'login');
@@ -41,7 +46,7 @@ export default function AuthPage() {
       setError(authError.message);
       return;
     }
-    navigate('/dashboard');
+    navigate(redirectTo);
   };
 
   const handleSignup = async (e) => {
@@ -60,7 +65,7 @@ export default function AuthPage() {
       password,
       options: {
         data: { full_name: fullName },
-        emailRedirectTo: `${window.location.origin}/dashboard`,
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     });
 

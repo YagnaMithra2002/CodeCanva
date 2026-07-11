@@ -7,6 +7,7 @@ import generateRoutes from './routes/generate.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
+app.locals.maxFileSizeMb = env.maxFileSizeMb;
 
 app.use(
   cors({
