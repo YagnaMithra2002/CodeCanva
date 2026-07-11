@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import Input from '../components/Input.jsx';
 import Button from '../components/Button.jsx';
+import LoadingSpinner from '../components/LoadingSpinner.jsx';
 import { validatePasswordMatch } from '../utils/validators.js';
 
 export default function ResetPasswordPage() {
@@ -10,11 +11,49 @@ export default function ResetPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [hasSession, setHasSession] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const checkSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (cancelled) return;
+      if (session) {
+        setHasSession(true);
+        setReady(true);
+        return;
+      }
+      setReady(true);
+    };
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') {
+        setHasSession(Boolean(session));
+        setReady(true);
+      }
+    });
+
+    checkSession();
+
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    if (!hasSession) {
+      setError('Recovery link expired or invalid. Request a new password reset email.');
+      return;
+    }
 
     const pwError = validatePasswordMatch(password, confirmPassword);
     if (pwError) {
@@ -32,6 +71,30 @@ export default function ResetPasswordPage() {
     }
     navigate('/dashboard');
   };
+
+  if (!ready) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <LoadingSpinner size="lg" />
+      </div>
+    );
+  }
+
+  if (!hasSession) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <div className="card w-full max-w-md text-center">
+          <h1 className="text-2xl font-bold text-slate-900">Link expired</h1>
+          <p className="mt-3 text-sm text-slate-600">
+            This password reset link is invalid or has expired. Request a new one to continue.
+          </p>
+          <Link to="/forgot-password" className="btn-primary mt-6 inline-block">
+            Request new link
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">

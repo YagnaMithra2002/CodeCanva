@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import Layout from '../components/Layout.jsx';
 import ProjectCard from '../components/ProjectCard.jsx';
 import QuickTestPanel from '../components/QuickTestPanel.jsx';
@@ -42,9 +41,7 @@ export default function DashboardPage() {
             <h1 className="text-2xl font-bold text-slate-900">Your projects</h1>
             <p className="mt-1 text-slate-600">Manage design-to-code generations</p>
           </div>
-          <Link to="/projects/new">
-            <Button>+ New Project</Button>
-          </Link>
+          <Button to="/projects/new">+ New Project</Button>
         </div>
 
         {!loading && <QuickTestPanel projects={projects} />}
@@ -62,9 +59,9 @@ export default function DashboardPage() {
         {!loading && !error && projects.length === 0 && (
           <div className="card text-center py-16">
             <p className="text-slate-600">No projects yet. Upload your first UI design!</p>
-            <Link to="/projects/new" className="mt-6 inline-block">
-              <Button>Create your first project</Button>
-            </Link>
+            <Button to="/projects/new" className="mt-6">
+              Create your first project
+            </Button>
           </div>
         )}
 

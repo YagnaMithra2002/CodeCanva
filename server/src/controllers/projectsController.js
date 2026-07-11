@@ -64,6 +64,7 @@ export async function createProject(req, res) {
     .single();
 
   if (dbError) {
+    await supabase.storage.from(env.storageBucket).remove([storagePath]);
     return res.status(500).json({ error: dbError.message });
   }
 

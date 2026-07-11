@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import StatusBadge from './StatusBadge.jsx';
 import { formatDate } from '../utils/formatDate.js';
 import Button from './Button.jsx';
@@ -41,9 +40,9 @@ export default function ProjectCard({ project, onDelete }) {
         </div>
         <p className="mb-4 text-sm text-slate-500">Created {formatDate(project.created_at)}</p>
         <div className="mt-auto flex gap-2">
-          <Link to={`/projects/${project.id}`} className="flex-1">
-            <Button className="w-full">Open Project</Button>
-          </Link>
+          <Button to={`/projects/${project.id}`} className="flex-1 w-full">
+            Open Project
+          </Button>
           <Button
             type="button"
             variant="secondary"

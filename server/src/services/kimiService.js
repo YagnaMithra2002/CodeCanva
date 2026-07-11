@@ -50,6 +50,7 @@ export async function generateCodeFromImage(imagePath, mimeType = 'image/png') {
       temperature: 0.6,
       thinking: { type: 'disabled' },
     }),
+    signal: AbortSignal.timeout(120_000),
   });
 
   if (!response.ok) {

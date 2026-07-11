@@ -22,6 +22,6 @@ services:
       - key: KIMI_API_BASE_URL
         value: https://api.moonshot.ai/v1
       - key: KIMI_MODEL
-        value: kimi-k2.6
+        value: kimi-k2.5
       - key: MAX_FILE_SIZE_MB
         value: "10"

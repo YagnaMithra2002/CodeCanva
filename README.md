@@ -85,7 +85,7 @@ npm run dev
 | ZIP export (Component.jsx, App.jsx, README.md) | ✅ Implemented |
 | Supabase RLS schema | ✅ SQL provided |
 | Deployment of generated sites | ❌ Out of scope |
-| Retry on failed generation | ❌ Out of scope (v1) |
+| Retry on failed generation | ✅ Implemented |
 
 ## API routes
 

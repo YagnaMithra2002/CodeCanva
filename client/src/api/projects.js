@@ -22,6 +22,10 @@ export async function createProject(name, imageFile) {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
 
+  if (!token) {
+    throw new Error('Not authenticated');
+  }
+
   const API_BASE = import.meta.env.VITE_API_URL || '';
   const res = await fetch(`${API_BASE}/api/projects`, {
     method: 'POST',
@@ -29,7 +33,13 @@ export async function createProject(name, imageFile) {
     body: formData,
   });
 
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.error || 'Failed to create project');
+  const contentType = res.headers.get('content-type');
+  const isJson = contentType?.includes('application/json');
+  const body = isJson ? await res.json().catch(() => ({})) : {};
+
+  if (!res.ok) {
+    throw new Error(body.error || `Failed to create project (${res.status})`);
+  }
+
   return body.project;
 }
